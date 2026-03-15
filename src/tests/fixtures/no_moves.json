@@ -1,0 +1,62 @@
+[
+    {
+        "id": "none_01_trapped",
+        "description": "Checker trapped behind prime.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                6,
+                6,
+                6,
+                6
+            ],
+            "board": {
+                "23": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "17": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "legalMoveCount": 1,
+            "hasSequences": [
+                []
+            ]
+        }
+    },
+    {
+        "id": "none_02_bar_trapped",
+        "description": "Bar entry blocked.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                2
+            ],
+            "bar": {
+                "WHITE": 1,
+                "BLACK": 0
+            },
+            "board": {
+                "23": {
+                    "owner": "BLACK",
+                    "count": 2
+                },
+                "22": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "legalMoveCount": 1,
+            "hasSequences": [
+                []
+            ]
+        }
+    }
+]

@@ -1,0 +1,97 @@
+[
+    {
+        "id": "order_01_small_unlocks_big",
+        "description": "White at 24. 23 Blocked. 18 Open. Dice [1, 6]. 24->23 blocked (1). 24->18 blocked (6).",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                6
+            ],
+            "board": {
+                "23": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "17": {
+                    "owner": "BLACK",
+                    "count": 2
+                },
+                "22": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "note": "23 (Pt 24). Target 1 (Index 22) Blocked. Target 6 (Index 17) Blocked. No moves.",
+            "legalMoveCount": 1,
+            "hasSequences": [
+                []
+            ]
+        }
+    },
+    {
+        "id": "order_02_sequential_hole",
+        "description": "White at 24. 1st hop blocked. 2nd hop open. Must play sequence that works?",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                5
+            ],
+            "board": {
+                "23": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "22": {
+                    "owner": "BLACK",
+                    "count": 2
+                },
+                "18": {
+                    "owner": "WHITE",
+                    "count": 0
+                }
+            }
+        },
+        "expected": {
+            "note": "24->23 (1) Blocked. 24->19 (5) Open. Play 5 first? Yes. Then 19->18 (1) Open. 5 then 1 is valid.",
+            "hasSequences": [
+                [
+                    "24/19",
+                    "19/18"
+                ]
+            ]
+        }
+    },
+    {
+        "id": "order_03_hit_allows_entry",
+        "description": "White on Bar (1 checker). Black blot on 24. Black block on 18. Dice 1, 6. Enter with 1 (hit), then play 6.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                6
+            ],
+            "bar": {
+                "WHITE": 1,
+                "BLACK": 0
+            },
+            "board": {
+                "23": {
+                    "owner": "BLACK",
+                    "count": 1
+                },
+                "17": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "description": "Must enter 1 (hit), then play 6 from 23->17 is blocked? Yes. So only 1 move.",
+            "legalMoveCount": 1
+        }
+    }
+]

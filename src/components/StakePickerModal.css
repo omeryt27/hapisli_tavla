@@ -1,0 +1,321 @@
+/* ═══════════════════════════════════════
+   STAKE PICKER MODAL
+   ═══════════════════════════════════════ */
+
+.stake-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(12px);
+    animation: stakeFadeIn 0.3s ease both;
+}
+
+@keyframes stakeFadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+.stake-card {
+    width: 92%;
+    max-width: 420px;
+    border-radius: 28px;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(155deg, rgba(35, 30, 18, 0.98), rgba(18, 16, 10, 0.99));
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.7),
+        0 0 80px rgba(212, 175, 55, 0.08),
+        inset 0 1px 0 rgba(212, 175, 55, 0.15);
+    animation: stakeCardPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    position: relative;
+    overflow: hidden;
+}
+
+.stake-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% -20%, rgba(212, 175, 55, 0.06), transparent 70%);
+    pointer-events: none;
+}
+
+@keyframes stakeCardPop {
+    from {
+        opacity: 0;
+        transform: scale(0.85) translateY(20px);
+    }
+}
+
+/* Header */
+.stake-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+    z-index: 1;
+}
+
+.stake-room-badge {
+    padding: 4px 16px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    color: var(--gold-400, #d4af37);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.stake-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    margin: 0;
+    background: linear-gradient(135deg, #ffd700, #f0c040, #daa520);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 3px;
+}
+
+.stake-subtitle {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.4);
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+/* Divider */
+.stake-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 80%;
+}
+
+.stake-divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.25), transparent);
+}
+
+.stake-divider-icon {
+    font-size: 1.2rem;
+    opacity: 0.6;
+}
+
+/* Options Grid */
+.stake-options {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.stake-option {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 10px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    overflow: hidden;
+    animation: stakeOptionFadeIn 0.4s ease both;
+}
+
+@keyframes stakeOptionFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+}
+
+.stake-option:hover:not(:disabled) {
+    transform: translateY(-4px);
+}
+
+.stake-option-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.stake-option:hover:not(:disabled) .stake-option-glow {
+    opacity: 1;
+}
+
+/* Tier colors */
+.stake-option-low {
+    border-color: rgba(150, 180, 150, 0.15);
+}
+
+.stake-option-low:hover:not(:disabled) {
+    border-color: rgba(100, 200, 100, 0.4);
+    box-shadow: 0 8px 32px rgba(100, 200, 100, 0.15);
+}
+
+.stake-option-low .stake-option-glow {
+    background: radial-gradient(ellipse at 50% 120%, rgba(100, 200, 100, 0.1), transparent 70%);
+}
+
+.stake-option-mid {
+    border-color: rgba(212, 175, 55, 0.2);
+}
+
+.stake-option-mid:hover:not(:disabled) {
+    border-color: rgba(212, 175, 55, 0.5);
+    box-shadow: 0 8px 32px rgba(212, 175, 55, 0.2);
+}
+
+.stake-option-mid .stake-option-glow {
+    background: radial-gradient(ellipse at 50% 120%, rgba(212, 175, 55, 0.12), transparent 70%);
+}
+
+.stake-option-high {
+    border-color: rgba(220, 80, 60, 0.2);
+}
+
+.stake-option-high:hover:not(:disabled) {
+    border-color: rgba(255, 100, 80, 0.5);
+    box-shadow: 0 8px 32px rgba(255, 100, 80, 0.2);
+}
+
+.stake-option-high .stake-option-glow {
+    background: radial-gradient(ellipse at 50% 120%, rgba(255, 100, 80, 0.12), transparent 70%);
+}
+
+/* Icons */
+.stake-option-icon {
+    font-size: 2rem;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+}
+
+.stake-option-label {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Amounts */
+.stake-option-amounts {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.stake-amount-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.stake-amount-val {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+}
+
+.stake-prize-val {
+    color: var(--gold-400, #d4af37) !important;
+}
+
+/* Locked state */
+.stake-option-locked {
+    opacity: 0.35;
+    pointer-events: none;
+    filter: grayscale(0.5);
+}
+
+.stake-locked-badge {
+    position: absolute;
+    bottom: 8px;
+    font-size: 0.65rem;
+    color: rgba(255, 80, 60, 0.8);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Balance */
+.stake-balance {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.stake-balance strong {
+    color: var(--gold-200, #ffd700);
+}
+
+/* Cancel */
+.stake-cancel-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 8px 16px;
+    transition: color 0.2s;
+    letter-spacing: 1px;
+}
+
+.stake-cancel-btn:hover {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .stake-card {
+        padding: 24px 16px;
+    }
+
+    .stake-options {
+        gap: 8px;
+    }
+
+    .stake-option {
+        padding: 14px 6px 12px;
+    }
+
+    .stake-option-icon {
+        font-size: 1.6rem;
+    }
+
+    .stake-title {
+        font-size: 1.4rem;
+    }
+}

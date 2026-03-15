@@ -1,0 +1,137 @@
+[
+    {
+        "id": "max_01_classic_5_vs_4",
+        "description": "One checker can play 5, other can play 4. Cannot play both. Must play 5.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                5,
+                4
+            ],
+            "board": {
+                "23": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "7": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "18": {
+                    "owner": "WHITE",
+                    "count": 0
+                },
+                "19": {
+                    "owner": "WHITE",
+                    "count": 0
+                },
+                "12": {
+                    "owner": "BLACK",
+                    "count": 2
+                },
+                "2": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "setup_revised": {
+            "turn": "WHITE",
+            "dice": [
+                6,
+                5
+            ],
+            "board": {
+                "23": {
+                    "owner": "WHITE",
+                    "count": 1
+                }
+            },
+            "note": "23->17(6). 23->18(5). Second leg blocked."
+        },
+        "expected": {
+            "description": "Handled in unit test, but here as fixture."
+        }
+    },
+    {
+        "id": "max_02_play_both_if_possible",
+        "description": "Can play 4 then 2. Or 2 then 4. Both valid. Must play both.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                4,
+                2
+            ],
+            "board": {
+                "10": {
+                    "owner": "WHITE",
+                    "count": 1
+                }
+            }
+        },
+        "expected": {
+            "legalMoveCount": 2,
+            "note": "Sequence length 2."
+        }
+    },
+    {
+        "id": "max_03_forced_high_double",
+        "description": "Double 4s. Can play 3 moves of 4, or 2 moves? Try to force max usage.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                4,
+                4,
+                4,
+                4
+            ],
+            "board": {
+                "20": {
+                    "owner": "WHITE",
+                    "count": 5
+                },
+                "16": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "note": "20->16 blocked. No moves.",
+            "legalMoveCount": 1,
+            "hasSequences": [
+                []
+            ]
+        }
+    },
+    {
+        "id": "max_04_bear_vs_move",
+        "description": "Can bear off 1 checker (uses 6) OR move 1 checker (uses 5). ",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                6,
+                5
+            ],
+            "board": {
+                "5": {
+                    "owner": "WHITE",
+                    "count": 1
+                }
+            },
+            "off": {
+                "WHITE": 14,
+                "BLACK": 0
+            }
+        },
+        "expected": {
+            "note": "Moving Pt 6 (Idx 5) to Pt 1 (Idx 0) using 5 allows bearing off Pt 1 using 6. This is sequence length 2. Bearing off directly is length 1. Max rule prefers 2.",
+            "hasSequences": [
+                [
+                    "6/1",
+                    "1/OFF"
+                ]
+            ]
+        }
+    }
+]

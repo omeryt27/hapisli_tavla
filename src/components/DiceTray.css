@@ -1,0 +1,278 @@
+/* ═══════════════════════════════════════
+   PREMIUM 2D DICE — Split Half Effects
+   ═══════════════════════════════════════ */
+
+.board-dice-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 500;
+  pointer-events: none;
+  width: 250px;
+  height: 100px;
+}
+
+.dice-side-right {
+  transform: translate(100px, -50%);
+}
+
+.dice-side-left {
+  transform: translate(-350px, -50%);
+}
+
+.board-dice-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── The 2D Flat Face ── */
+.die-face {
+  position: relative;
+  width: 45px;
+  height: 45px;
+  background: var(--theme-dice-bg);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 6px rgba(0, 0, 0, 0.3),
+    0 4px 6px rgba(0, 0, 0, 0.2),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, opacity 0.3s ease;
+}
+
+.die-inner {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 6px;
+  box-sizing: border-box;
+  /* Pips are inside here */
+}
+
+/* ═══ Overlays for Split Dice (Doubles) ═══ */
+/* 
+   We use an absolute overlay on top of the pips to "dim" half of the die.
+   We don't actually cut the DOM, we just put a semi-transparent black gradient over it.
+*/
+.die-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 8px;
+  z-index: 2;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+/* Slices the die in half visually */
+.die-overlay-half {
+  /* Dim the left half, leave the right half clear */
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.6) 50%, transparent 50%);
+}
+
+/* Dims the entire die */
+.die-overlay-full {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* ═══ Pips ═══ */
+.pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  align-self: center;
+  justify-self: center;
+  background: var(--theme-dice-dot);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.pip.top-left {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.pip.top-right {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.pip.mid-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.pip.center {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.pip.mid-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.pip.bottom-left {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.pip.bottom-right {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+
+/* ═══════════════════════════════════════
+   ANIMATIONS & STATES
+   ═══════════════════════════════════════ */
+
+/* Rolling scramble effect (applied during the 650ms timer) */
+.board-dice-rolling .die-0 {
+  animation: toss-die-0 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.board-dice-rolling .die-1 {
+  animation: toss-die-1 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+/* Simulate arriving from the air, tumbling rapidly */
+@keyframes toss-die-0 {
+  0% {
+    transform: translate(150px, -150px) rotate(-720deg) scale(0.3);
+    opacity: 0;
+    filter: blur(2px);
+  }
+
+  30% {
+    transform: translate(50px, 30px) rotate(-360deg) scale(1.4);
+    opacity: 1;
+    filter: blur(1px);
+  }
+
+  70% {
+    transform: translate(-10px, -10px) rotate(-100deg) scale(0.9);
+    filter: blur(0px);
+  }
+
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1.1);
+  }
+
+  /* End slightly scaled up before land-pop */
+}
+
+@keyframes toss-die-1 {
+  0% {
+    transform: translate(180px, -120px) rotate(720deg) scale(0.3);
+    opacity: 0;
+    filter: blur(2px);
+  }
+
+  35% {
+    transform: translate(40px, 40px) rotate(360deg) scale(1.4);
+    opacity: 1;
+    filter: blur(1px);
+  }
+
+  75% {
+    transform: translate(-15px, -5px) rotate(100deg) scale(0.9);
+    filter: blur(0px);
+  }
+
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1.1);
+  }
+}
+
+/* Fast shake applied to the inner wrapper to simulate jittering hits */
+.board-dice-rolling .die-inner {
+  animation: jitter 0.1s infinite alternate;
+}
+
+@keyframes jitter {
+  0% {
+    transform: translate(-2px, -2px);
+  }
+
+  100% {
+    transform: translate(2px, 2px);
+  }
+}
+
+/* Landed Pop (when 650ms finishes and .die-landed is set) */
+.die-landed {
+  animation: land-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes land-pop {
+  0% {
+    transform: scale(1.1);
+  }
+
+  60% {
+    transform: scale(0.85);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Doubles golden glow */
+.die-double {
+  box-shadow:
+    inset 0 0 6px rgba(0, 0, 0, 0.3),
+    0 0 0 2px rgba(212, 175, 55, 0.8),
+    0 0 15px rgba(212, 175, 55, 0.6) !important;
+}
+
+/* Shadows */
+.die-shadow {
+  position: absolute;
+  bottom: -8px;
+  left: 10%;
+  width: 80%;
+  height: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  filter: blur(4px);
+  z-index: -1;
+}
+
+/* Responsive Scaling */
+@media (max-width: 700px) {
+  .board-dice-overlay {
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+
+  .dice-side-right {
+    transform: translate(50px, -50%) scale(0.85);
+  }
+
+  .dice-side-left {
+    transform: translate(-150px, -50%) scale(0.85);
+  }
+}
+
+@media (max-width: 480px) {
+  .board-dice-overlay {
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+
+  .dice-side-right {
+    transform: translate(30px, -50%) scale(0.7);
+  }
+
+  .dice-side-left {
+    transform: translate(-100px, -50%) scale(0.7);
+  }
+}

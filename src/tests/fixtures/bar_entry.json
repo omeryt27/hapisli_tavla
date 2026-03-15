@@ -1,0 +1,147 @@
+[
+    {
+        "id": "bar_01_hit_on_entry",
+        "description": "White enters from Bar to 24 (die 1), hitting Black blot.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                6
+            ],
+            "bar": {
+                "WHITE": 1,
+                "BLACK": 0
+            },
+            "board": {
+                "23": {
+                    "owner": "BLACK",
+                    "count": 1
+                }
+            }
+        },
+        "expected": {
+            "hasSequences": [
+                [
+                    "BAR/24*",
+                    "24/18"
+                ]
+            ],
+            "note": "Moves must start with BAR/24 (hit). '*' denotes hit."
+        }
+    },
+    {
+        "id": "bar_02_blocked_entry",
+        "description": "White cannot enter with 6 (blocked), must enter with 1. Next move also blocked.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                6
+            ],
+            "bar": {
+                "WHITE": 1,
+                "BLACK": 0
+            },
+            "board": {
+                "17": {
+                    "owner": "BLACK",
+                    "count": 2
+                },
+                "18": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "legalMoveCount": 1,
+            "hasSequences": [
+                [
+                    "BAR/24"
+                ]
+            ]
+        }
+    },
+    {
+        "id": "bar_03_fully_blocked",
+        "description": "White blocked on both dice. No moves.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                6
+            ],
+            "bar": {
+                "WHITE": 1,
+                "BLACK": 0
+            },
+            "board": {
+                "18": {
+                    "owner": "BLACK",
+                    "count": 2
+                },
+                "23": {
+                    "owner": "BLACK",
+                    "count": 3
+                }
+            }
+        },
+        "expected": {
+            "legalMoveCount": 1,
+            "hasSequences": [
+                []
+            ]
+        }
+    },
+    {
+        "id": "bar_04_double_entry",
+        "description": "White has 2 on bar, rolls 4-4. Enters both, plays others.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                4,
+                4,
+                4,
+                4
+            ],
+            "bar": {
+                "WHITE": 2,
+                "BLACK": 0
+            },
+            "board": {}
+        },
+        "expected": {
+            "minMoveCount": 4,
+            "description": "Must enter 2 checkers to 20, then play remaining 2 moves."
+        }
+    },
+    {
+        "id": "bar_05_one_enters_one_stuck",
+        "description": "White has 2 on bar. Dice 1, 6. 6 blocked. Enters one with 1. Second stuck.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                6
+            ],
+            "bar": {
+                "WHITE": 2,
+                "BLACK": 0
+            },
+            "board": {
+                "18": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "legalMoveCount": 1,
+            "hasSequences": [
+                [
+                    "BAR/24"
+                ]
+            ]
+        }
+    }
+]

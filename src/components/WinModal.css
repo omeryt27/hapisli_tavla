@@ -1,0 +1,314 @@
+/* ═══════════════════════════════════════
+   WIN / LOSE MODAL
+   ═══════════════════════════════════════ */
+
+.win-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+}
+
+.win-modal-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.win-modal-card {
+    width: 90%;
+    max-width: 400px;
+    border-radius: 24px;
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: winCardPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Victory: gold gradient */
+.win-card-victory {
+    background: linear-gradient(145deg, rgba(40, 35, 20, 0.97), rgba(20, 18, 10, 0.99));
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.6),
+        0 0 60px rgba(212, 175, 55, 0.15),
+        inset 0 1px 0 rgba(212, 175, 55, 0.2);
+}
+
+/* Defeat: dark muted */
+.win-card-defeat {
+    background: linear-gradient(145deg, rgba(35, 35, 40, 0.97), rgba(15, 15, 20, 0.99));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+@keyframes winCardPop {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(30px);
+    }
+}
+
+/* Icon */
+.win-modal-icon {
+    font-size: 4rem;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+    animation: iconBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: 0.5s;
+}
+
+@keyframes iconBounce {
+    from {
+        transform: scale(0) rotate(-20deg);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+    }
+}
+
+/* Title */
+.win-modal-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    margin: 0;
+}
+
+.win-card-victory .win-modal-title {
+    background: linear-gradient(135deg, #ffd700, #f0c040, #daa520);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.win-card-defeat .win-modal-title {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Subtitle */
+.win-modal-subtitle {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin: -8px 0 0 0;
+    letter-spacing: 1px;
+}
+
+/* Divider */
+.win-modal-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 80%;
+    margin: 4px 0;
+}
+
+.win-modal-divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+}
+
+.win-modal-divider-diamond {
+    color: var(--gold-400);
+    font-size: 0.5rem;
+    opacity: 0.5;
+}
+
+/* Stats */
+.win-modal-stats {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    width: 100%;
+}
+
+.win-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.win-stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--gold-200);
+}
+
+.win-stat-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Actions */
+.win-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.win-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.win-btn-primary {
+    background: linear-gradient(135deg, var(--gold-600), var(--gold-500));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+}
+
+.win-btn-primary:hover {
+    background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(212, 175, 55, 0.4);
+}
+
+.win-btn-secondary {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.win-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+/* Mars Badge */
+.win-mars-badge {
+    padding: 6px 18px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 180, 0, 0.08));
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    color: #ffd700;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    animation: marsBadgePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: 0.7s;
+}
+
+@keyframes marsBadgePop {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+/* Economy Section */
+.win-economy-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.win-econ-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.win-econ-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.win-econ-val {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.win-econ-highlight {
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.win-econ-won {
+    font-size: 1.2rem;
+    color: #4ade80 !important;
+    text-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+    animation: econWonPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: 0.8s;
+}
+
+@keyframes econWonPop {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+.win-econ-lost {
+    color: #f87171 !important;
+    font-size: 1.1rem;
+}
+
+.win-econ-loss {
+    text-align: center;
+}
+
+/* Streak Badge */
+.win-streak-badge {
+    text-align: center;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.12), rgba(239, 68, 68, 0.08));
+    border: 1px solid rgba(251, 146, 60, 0.25);
+    color: #fb923c;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    animation: marsBadgePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: 1s;
+}
+
+@media (max-width: 480px) {
+    .win-modal-card {
+        padding: 28px 20px;
+    }
+
+    .win-modal-title {
+        font-size: 1.5rem;
+    }
+}

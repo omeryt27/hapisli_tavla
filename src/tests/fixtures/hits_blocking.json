@@ -1,0 +1,82 @@
+[
+    {
+        "id": "hit_01_simple",
+        "description": "Hit blot.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                2
+            ],
+            "board": {
+                "10": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "9": {
+                    "owner": "BLACK",
+                    "count": 1
+                }
+            }
+        },
+        "expected": {
+            "description": "10->9 Hit. Then 9->7.",
+            "legalMoveCount": 2
+        }
+    },
+    {
+        "id": "hit_02_hit_and_run_blocked",
+        "description": "Hit, but next move blocked.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1,
+                2
+            ],
+            "board": {
+                "10": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "9": {
+                    "owner": "BLACK",
+                    "count": 1
+                },
+                "7": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "description": "10->9 Hit. Next 2 is blocked (9->7). So only length 1? Or play 2 first? 10->8. Then 8->7 blocked? 10->8 (2). 8->7 (1).",
+            "legalMoveCount": 1
+        }
+    },
+    {
+        "id": "hit_03_no_hit_safety",
+        "description": "Destination has 2 opponents. Cannot hit.",
+        "setup": {
+            "turn": "WHITE",
+            "dice": [
+                1
+            ],
+            "board": {
+                "10": {
+                    "owner": "WHITE",
+                    "count": 1
+                },
+                "9": {
+                    "owner": "BLACK",
+                    "count": 2
+                }
+            }
+        },
+        "expected": {
+            "legalMoveCount": 1,
+            "hasSequences": [
+                []
+            ]
+        }
+    }
+]
