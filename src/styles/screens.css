@@ -20,6 +20,183 @@
     overflow: hidden;
 }
 
+/* ── Premium Background Layers (Menu Only) ── */
+.menu-screen {
+    background:
+        /* Bright emerald pool – top left */
+        radial-gradient(ellipse 60% 50% at 15% 10%,
+            rgba(20, 120, 70, 0.45), transparent),
+        /* Deep teal pool – bottom right */
+        radial-gradient(ellipse 55% 50% at 85% 90%,
+            rgba(10, 80, 55, 0.40), transparent),
+        /* Warm gold kiss at center – visible accent */
+        radial-gradient(circle at 50% 42%,
+            rgba(200, 165, 50, 0.10) 0%,
+            rgba(160, 130, 40, 0.04) 30%,
+            transparent 55%),
+        /* Left emerald wash */
+        radial-gradient(ellipse 40% 60% at 5% 50%,
+            rgba(15, 90, 55, 0.35), transparent),
+        /* Right forest accent */
+        radial-gradient(ellipse 40% 60% at 95% 45%,
+            rgba(8, 65, 40, 0.30), transparent),
+        /* Bottom center deep pool */
+        radial-gradient(ellipse 70% 40% at 50% 100%,
+            rgba(3, 30, 18, 0.80), transparent),
+        /* Core deep gradient – high contrast stops */
+        linear-gradient(160deg,
+            #010d07 0%,
+            #03200f 15%,
+            #064a28 30%,
+            #084d2c 42%,
+            #053a1f 58%,
+            #022a13 72%,
+            #01180b 88%,
+            #000c05 100%);
+}
+
+/* ── Radial Glow behind Card (animated pulse) ── */
+.menu-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        /* Primary gold-green bloom – strong and visible */
+        radial-gradient(ellipse 55% 50% at 50% 46%,
+            rgba(200, 170, 60, 0.14) 0%,
+            rgba(60, 140, 85, 0.18) 20%,
+            rgba(30, 100, 60, 0.10) 40%,
+            transparent 65%),
+        /* Wider emerald aura */
+        radial-gradient(circle at 50% 50%,
+            rgba(30, 110, 70, 0.15) 0%,
+            rgba(15, 70, 45, 0.08) 35%,
+            transparent 65%);
+    z-index: 0;
+    pointer-events: none;
+    animation: glowPulse 6s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* ── Vignette – heavy edges ── */
+.menu-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        /* Inner vignette */
+        radial-gradient(ellipse 80% 70% at 50% 50%,
+            transparent 30%,
+            rgba(1, 6, 3, 0.40) 60%,
+            rgba(0, 3, 1, 0.75) 85%,
+            rgba(0, 0, 0, 0.90) 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ── Grain / Noise Texture ── */
+.menu-bg-grain {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+}
+
+/* ── Floating Gold Dust Particles ── */
+.menu-bg-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.menu-bg-particles span {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(220, 185, 60, 0.9), rgba(212, 175, 55, 0) 70%);
+    animation: menuParticleFloat linear infinite;
+    opacity: 0;
+}
+
+/* Individual particle positions & timing – larger, more visible */
+.menu-bg-particles span:nth-child(1) {
+    width: 4px; height: 4px;
+    left: 12%; bottom: -3%;
+    animation-duration: 14s; animation-delay: 0s;
+}
+.menu-bg-particles span:nth-child(2) {
+    width: 3px; height: 3px;
+    left: 30%; bottom: -3%;
+    animation-duration: 18s; animation-delay: 2s;
+}
+.menu-bg-particles span:nth-child(3) {
+    width: 5px; height: 5px;
+    left: 50%; bottom: -3%;
+    animation-duration: 16s; animation-delay: 5s;
+}
+.menu-bg-particles span:nth-child(4) {
+    width: 3px; height: 3px;
+    left: 70%; bottom: -3%;
+    animation-duration: 20s; animation-delay: 1s;
+}
+.menu-bg-particles span:nth-child(5) {
+    width: 4px; height: 4px;
+    left: 85%; bottom: -3%;
+    animation-duration: 15s; animation-delay: 4s;
+}
+.menu-bg-particles span:nth-child(6) {
+    width: 3px; height: 3px;
+    left: 22%; bottom: -3%;
+    animation-duration: 19s; animation-delay: 8s;
+}
+.menu-bg-particles span:nth-child(7) {
+    width: 4px; height: 4px;
+    left: 62%; bottom: -3%;
+    animation-duration: 17s; animation-delay: 6s;
+}
+.menu-bg-particles span:nth-child(8) {
+    width: 3px; height: 3px;
+    left: 42%; bottom: -3%;
+    animation-duration: 22s; animation-delay: 10s;
+}
+
+@keyframes menuParticleFloat {
+    0% {
+        transform: translateY(0) translateX(0) scale(0.5);
+        opacity: 0;
+    }
+    5% {
+        opacity: 0.7;
+        transform: translateY(-5vh) translateX(5px) scale(1);
+    }
+    25% {
+        opacity: 0.5;
+        transform: translateY(-25vh) translateX(-10px) scale(0.9);
+    }
+    50% {
+        opacity: 0.4;
+        transform: translateY(-50vh) translateX(15px) scale(0.8);
+    }
+    75% {
+        opacity: 0.2;
+        transform: translateY(-75vh) translateX(-8px) scale(0.6);
+    }
+    100% {
+        transform: translateY(-110vh) translateX(10px) scale(0.3);
+        opacity: 0;
+    }
+}
+
 /* ═══════════════════════════════════════
    PREMIUM GLOBAL HEADER
    ═══════════════════════════════════════ */

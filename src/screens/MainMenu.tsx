@@ -8,6 +8,12 @@ interface Props {
 export function MainMenu({ onNavigate, onOpenShop }: Props) {
     return (
         <div className="menu-screen">
+            {/* Background effects */}
+            <div className="menu-bg-grain" />
+            <div className="menu-bg-particles">
+                <span /><span /><span /><span />
+                <span /><span /><span /><span />
+            </div>
             <PremiumHeader />
             <div className="menu-card">
                 {/* Logo */}

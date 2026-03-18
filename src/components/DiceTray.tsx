@@ -34,16 +34,11 @@ const Die: React.FC<DieProps> = ({ value, rolling, usedState, isDouble, index })
     const classes = [
         'die-face',
         rolling ? 'die-rolling' : 'die-landed',
-        isDouble && usedState === 0 ? 'die-double' : '',
+        isDouble && usedState === 0 ? 'die-doubled' : '',
+        usedState === 1 ? 'die-half-used' : '',
+        usedState === 2 ? 'die-used' : '',
         `die-${index}`
     ].filter(Boolean).join(' ');
-
-    // Determine overlay based on usedState
-    const overlayClass = usedState === 2
-        ? 'die-overlay-full'
-        : usedState === 1
-            ? 'die-overlay-half'
-            : '';
 
     return (
         <div className={classes}>
@@ -52,9 +47,6 @@ const Die: React.FC<DieProps> = ({ value, rolling, usedState, isDouble, index })
                     <div key={i} className={`pip ${pos}`} />
                 ))}
             </div>
-
-            {/* The overlay that darkens the die partially or fully */}
-            {overlayClass && <div className={`die-overlay ${overlayClass}`} />}
 
             <div className="die-shadow" />
         </div>
@@ -128,19 +120,17 @@ export const DiceTray: React.FC<DiceTrayProps> = ({ rolled, turn, gameWinner, re
         const usedCount = 4 - remainingDice.length;
 
         // Die 1 logic:
-        // usedCount = 0 -> state 0
-        // usedCount = 1 -> state 1 (half)
-        // usedCount >= 2 -> state 2 (full)
-        const d1State = usedCount >= 2 ? 2 : usedCount === 1 ? 1 : 0;
+        // 1 move used -> half dim (1)
+        // 2 moves used -> full dim (2)
+        const d1State = usedCount >= 2 ? 2 : (usedCount === 1 ? 1 : 0);
 
         // Die 2 logic:
-        // usedCount <= 2 -> state 0
-        // usedCount = 3 -> state 1 (half)
-        // usedCount = 4 -> state 2 (full)
-        const d2State = usedCount >= 4 ? 2 : usedCount === 3 ? 1 : 0;
+        // 3 moves used -> half dim (1)
+        // 4 moves used -> full dim (2)
+        const d2State = usedCount >= 4 ? 2 : (usedCount === 3 ? 1 : 0);
 
-        diceToShow.push({ value: rolled[0], usedState: d1State });
-        diceToShow.push({ value: rolled[1], usedState: d2State });
+        diceToShow.push({ value: rolled[0], usedState: d1State as 0 | 1 | 2 });
+        diceToShow.push({ value: rolled[1], usedState: d2State as 0 | 1 | 2 });
     } else if (rolled) {
         // Standard roll logic (2 moves)
         const remaining = [...remainingDice];

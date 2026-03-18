@@ -19,7 +19,7 @@ interface PointProps {
     onDrop: (targetIndex: number | 'OFF') => void;
 }
 
-export const PointComponent: React.FC<PointProps> = ({
+export const PointComponent: React.FC<PointProps & { isHitTarget?: boolean }> = ({
     index,
     data,
     isTop,
@@ -30,6 +30,7 @@ export const PointComponent: React.FC<PointProps> = ({
     isSelected,
     isLastMoveFrom = false,
     isLastMoveTo = false,
+    isHitTarget = false,
     onClick,
     onDoubleClick,
     onDrop
@@ -41,7 +42,6 @@ export const PointComponent: React.FC<PointProps> = ({
 
     // Overlay logic for state
     const isDest = isValidDest;
-    const isSource = isValidSource;
 
 
     const containerStyle: React.CSSProperties = {
@@ -82,24 +82,10 @@ export const PointComponent: React.FC<PointProps> = ({
         pointerEvents: 'none'
     };
 
-    // Highlight Overlay & Ring
-    // Instead of a box overlay, we use a shape overlay that sits on top of the triangle
-    const highlightStyle: React.CSSProperties = {
-        position: 'absolute',
-        top: isTop ? 0 : 'auto',
-        bottom: !isTop ? 0 : 'auto',
-        left: 0,
-        right: 0,
-        height: '85%',
-        zIndex: 2,
-        pointerEvents: 'none',
-        transition: 'all 0.3s ease',
-        clipPath: isTop
-            ? 'polygon(0% 0%, 100% 0%, 50% 100%)'
-            : 'polygon(0% 100%, 100% 100%, 50% 0%)',
-        opacity: 0, // Hidden by default
-    };
-
+    // Highlight logic
+    // We only need simple triangle state now. Actually, triangle doesn't change color anymore,
+    // so we can remove highlightStyle entirely from the column overlay.
+    
     // Checkers Container
     const checkersEnvStyle: React.CSSProperties = {
         zIndex: 5,
@@ -110,57 +96,10 @@ export const PointComponent: React.FC<PointProps> = ({
         paddingTop: isTop ? '10px' : 0,
         paddingBottom: !isTop ? '10px' : 0,
         pointerEvents: 'auto', // Allow checker drag events to fire
-        transition: 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)', // Bouncy lift
-        '--lift-dir': isTop ? '4px' : '-4px' // Direction of lift depends on top/bottom
+        // Removed the global transform bounce for selection, we will handle it per checker
     } as React.CSSProperties;
 
-    if (isSelected) {
-        // Selected Checker: Solid but soft bright gold
-        highlightStyle.opacity = 1;
-        highlightStyle.background = 'rgba(255, 215, 0, 0.45)'; // Distinct, warm gold tint
-        highlightStyle.filter = 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.6))';
-        highlightStyle.boxShadow = 'inset 0 0 10px rgba(230, 180, 0, 0.8)';
-        // Lift checkers container slightly
-        checkersEnvStyle.transform = 'translateY(var(--lift-dir, -6px)) scale(1.05)';
-    } else if (isDest) {
-        if (destType === 'multi') {
-            // Multi-step: Noticeable gold with dotted pattern
-            highlightStyle.opacity = 1;
-            highlightStyle.background = 'rgba(255, 200, 50, 0.4)';
-            highlightStyle.boxShadow = 'inset 0 0 0 2px rgba(255, 200, 50, 0.9), inset 0 0 12px rgba(255, 200, 50, 0.5)';
-            highlightStyle.backgroundImage = 'radial-gradient(rgba(255,255,255,0.4) 1px, transparent 1px)';
-            highlightStyle.backgroundSize = '4px 4px';
-            highlightStyle.animation = 'pulse-gold-glow 1.5s infinite ease-in-out';
-            highlightStyle.zIndex = 3;
-        } else {
-            // Single-step: Glowing pure gold
-            highlightStyle.opacity = 1;
-            highlightStyle.background = 'rgba(255, 220, 80, 0.35)'; // High legibility but not blinding
-            highlightStyle.boxShadow = 'inset 0 0 0 2px rgba(255, 220, 80, 0.7), inset 0 0 15px rgba(255, 220, 80, 0.5)';
-            highlightStyle.animation = 'pulse-gold-glow 1.5s infinite ease-in-out';
-            highlightStyle.zIndex = 3;
-        }
-    } else if (isSource) {
-        // Valid Source: Very subtle wash of gold
-        highlightStyle.opacity = 1;
-        highlightStyle.background = 'rgba(255, 230, 100, 0.2)';
-        highlightStyle.boxShadow = 'inset 0 0 5px rgba(255, 230, 100, 0.3)';
-        containerStyle.cursor = 'pointer';
-    } else if (isLastMoveFrom) {
-        // Son hamle kaynağı: Kırmızımsı glow, fade-out animasyonlu
-        highlightStyle.opacity = 1;
-        highlightStyle.background = 'rgba(255, 80, 60, 0.25)';
-        highlightStyle.boxShadow = 'inset 0 0 0 2px rgba(255, 100, 80, 0.6), inset 0 0 12px rgba(255, 80, 60, 0.4)';
-        highlightStyle.animation = 'last-move-from-fade 1.8s ease-out forwards';
-        highlightStyle.zIndex = 3;
-    } else if (isLastMoveTo) {
-        // Son hamle hedefi: Mavi-yeşil glow, fade-out animasyonlu
-        highlightStyle.opacity = 1;
-        highlightStyle.background = 'rgba(80, 200, 140, 0.28)';
-        highlightStyle.boxShadow = 'inset 0 0 0 2px rgba(80, 200, 140, 0.7), inset 0 0 14px rgba(60, 180, 120, 0.5)';
-        highlightStyle.animation = 'last-move-to-fade 1.8s ease-out forwards';
-        highlightStyle.zIndex = 3;
-    }
+    // Use the `isHitTarget` prop passed from GameBoard to determine if this destination is a hit/pin
 
     const renderCheckers = () => {
         const checkers: JSX.Element[] = [];
@@ -179,30 +118,86 @@ export const PointComponent: React.FC<PointProps> = ({
         }
 
         // 2. TOP CHECKERS
-        if (data.count === 0 || !data.owner) {
-            // If only pinned exist, they are rendered above.
-            return checkers.length > 0 ? checkers : null;
+        // 2. TOP CHECKERS
+        if (data.count > 0 && data.owner) {
+            const maxRender = 5;
+            const overflow = data.count > maxRender;
+            const limit = overflow ? maxRender : data.count;
+
+            for (let i = 0; i < limit; i++) {
+                const showCount = i === limit - 1 && overflow ? data.count : undefined;
+                const isTopChecker = i === limit - 1;
+                const canDrag = isTopChecker && isValidSource;
+                const isThisSelected = isTopChecker && isSelected;
+
+                checkers.push(
+                    <Checker
+                        key={`top-${i}`}
+                        owner={data.owner}
+                        count={showCount}
+                        isDraggable={canDrag}
+                        isSelected={isThisSelected}
+                        onDragStart={() => onClick(index, { shiftKey: false } as any)}
+                        onDrop={onDrop}
+                    />
+                );
+            }
         }
 
-        const maxRender = 5;
-        const overflow = data.count > maxRender;
-        const limit = overflow ? maxRender : data.count;
+        // 3. TARGET HIGHLIGHT (Ghost Checker)
+        // If this column is a valid destination, render a checker-sized circle where the NEXT checker would go.
+        if (isDest) {
+            // We get `isHitTarget` directly as a prop now.
 
-        for (let i = 0; i < limit; i++) {
-            const showCount = i === limit - 1 && overflow ? data.count : undefined;
-            const isTopChecker = i === limit - 1;
-            const canDrag = isTopChecker && isValidSource;
+            const targetSize = 16; // Small distinct dot
+
+            const isMulti = destType === 'multi';
+
+            // Determine if it's a hit styling
+            const targetBg = isHitTarget ? 'rgba(239, 68, 68, 0.9)' : 'rgba(255, 215, 0, 0.9)';
+            const targetBorder = isHitTarget ? '2px solid #fff' : '2px solid #fff';
+            const targetShadow = isHitTarget 
+                ? '0 2px 6px rgba(239, 68, 68, 0.8)'
+                : '0 2px 6px rgba(255, 215, 0, 0.8)';
 
             checkers.push(
-                <Checker
-                    key={`top-${i}`}
-                    owner={data.owner}
-                    count={showCount}
-                    isDraggable={canDrag}
-                    onDragStart={() => onClick(index, { shiftKey: false } as any)}
-                    onDrop={onDrop}
-                />
+                <div key="target-indicator" style={{
+                    width: `${targetSize}px`,
+                    height: `${targetSize}px`,
+                    borderRadius: '50%',
+                    margin: '0 auto',
+                    marginTop: data.count > 0 ? '11px' : '0', // Offset from the bottom or top checker
+                    position: 'relative',
+                    zIndex: 20,
+                    pointerEvents: 'none', // Let clicks pass through to the column
+                    boxShadow: targetShadow,
+                    background: targetBg,
+                    border: targetBorder,
+                    backdropFilter: 'blur(1px)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                }} className="checker-target">
+                    {isMulti && moveCount && moveCount > 1 && (
+                        <div style={{
+                            width: '20px', height: '20px',
+                            borderRadius: '50%',
+                            background: 'linear-gradient(135deg, var(--gold-200), var(--gold-400))',
+                            color: '#1a1008',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            fontWeight: 'bold', fontSize: '11px',
+                            boxShadow: '0 1px 4px rgba(0,0,0,0.4)',
+                        }}>
+                            {moveCount}
+                        </div>
+                    )}
+                </div>
             );
+        }
+
+        // 4. SOURCE / RECENT INDICATORS (Optional small pips)
+        if (isLastMoveFrom || isLastMoveTo) {
+            // Can render a small dot at the base or very top
         }
 
         return checkers;
@@ -224,37 +219,9 @@ export const PointComponent: React.FC<PointProps> = ({
             {/* The Triangle Texture (Base) */}
             <div style={triangleTexture} />
 
-            {/* The Shape-Matching Highlight Overlay */}
-            <div style={highlightStyle} />
+            {/* Removed shape-matching highlights, relying on Ghost Checker target instead */}
 
-            {/* Optional Container Glow for Selected */}
-            {isSelected && <div style={{
-                position: 'absolute', inset: -4,
-                background: 'radial-gradient(circle at center, rgba(255,215,0,0.15) 0%, transparent 70%)',
-                zIndex: 0, pointerEvents: 'none'
-            }} />}
-
-            {/* Move Count Badge for Multi-step */}
-            {isDest && destType === 'multi' && moveCount && moveCount > 1 && (
-                <div style={{
-                    position: 'absolute',
-                    top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-                    width: '22px', height: '22px',
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, var(--gold-200), var(--gold-400))',
-                    color: '#1a1008',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontWeight: 'bold', fontSize: '12px',
-                    boxShadow: '0 0 10px rgba(212, 175, 55, 0.6), 0 2px 4px rgba(0,0,0,0.3)',
-                    zIndex: 10,
-                    pointerEvents: 'none',
-                    animation: 'bounce-badge 2s infinite'
-                }}>
-                    {moveCount}
-                </div>
-            )}
-
-            {/* Checkers */}
+            {/* Checkers & Ghost Target */}
             <div style={checkersEnvStyle}>
                 {renderCheckers()}
             </div>

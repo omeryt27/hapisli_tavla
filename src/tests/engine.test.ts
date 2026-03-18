@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { createInitialState } from '../core/gameState';
 import { generateLegalTurnMoves } from '../core/moveGenerator';
-import type { GameState, Player } from '../core/types';
-import { PLAYER_WHITE, PLAYER_BLACK, POINTS_ON_BOARD } from '../core/constants';
+import type { GameState, Player, Point } from '../core/types';
+import { PLAYER_WHITE, PLAYER_BLACK } from '../core/constants';
 import { isBlocked, getBarEntryIndex } from '../core/rules';
 
 // Import Fixtures (Vite/Vitest allows importing JSON)
@@ -22,18 +22,29 @@ const allFixtures = [
     ...noMovesFixtures
 ];
 
+// Helper to create valid Point objects according to the latest type
+const makePoint = (
+    owner: Player | null = null,
+    count: number = 0,
+    pinned: Record<Player, number> = { [PLAYER_WHITE]: 0, [PLAYER_BLACK]: 0 }
+): Point => ({ owner, count, pinned });
+
 // Helper to hydrate fixture setup to GameState
 const hydrateState = (setup: any): GameState => {
     const state = createInitialState();
     // Reset board
-    state.board = Array.from({ length: 24 }, () => ({ owner: null, count: 0 }));
+    state.board = Array.from({ length: 24 }, () => makePoint());
     state.bar = { [PLAYER_WHITE]: 0, [PLAYER_BLACK]: 0 };
     state.off = { [PLAYER_WHITE]: 0, [PLAYER_BLACK]: 0 };
 
     if (setup.board) {
         for (const [idx, val] of Object.entries(setup.board)) {
             const i = parseInt(idx);
-            state.board[i] = { owner: (val as any).owner, count: (val as any).count };
+            state.board[i] = makePoint(
+                (val as any).owner,
+                (val as any).count,
+                (val as any).pinned || { [PLAYER_WHITE]: 0, [PLAYER_BLACK]: 0 }
+            );
         }
     }
 

@@ -8,11 +8,13 @@ interface CheckerProps {
     isDraggable?: boolean;
     onDragStart?: () => void;
     onDrop?: (targetIndex: number | 'OFF') => void;
+    styleOverrides?: React.CSSProperties;
+    isSelected?: boolean;
 }
 
 const DRAG_THRESHOLD = 5;
 
-export const Checker: React.FC<CheckerProps> = ({ owner, count, isDraggable, onDragStart, onDrop }) => {
+export const Checker: React.FC<CheckerProps> = ({ owner, count, isDraggable, onDragStart, onDrop, styleOverrides, isSelected }) => {
     const [isDragging, setIsDragging] = useState(false);
     const [dragPos, setDragPos] = useState({ x: 0, y: 0 });
     const ref = useRef<HTMLDivElement>(null);
@@ -136,7 +138,10 @@ export const Checker: React.FC<CheckerProps> = ({ owner, count, isDraggable, onD
         cursor: isDraggable ? 'grab' : 'default',
         opacity: isDragging ? 0.25 : 1,
         willChange: 'transform',
-        transition: 'transform 0.2s var(--easing-bounce), box-shadow 0.2s ease',
+        transition: 'transform 0.2s var(--easing-bounce), box-shadow 0.2s ease, filter 0.2s',
+        filter: isSelected ? 'brightness(1.2) drop-shadow(0 0 8px rgba(255, 215, 0, 0.8))' : 'none',
+        border: isSelected ? '2px solid rgba(255, 215, 0, 1)' : baseStyle.border,
+        ...styleOverrides
     };
 
     const ghostStyle: React.CSSProperties = {

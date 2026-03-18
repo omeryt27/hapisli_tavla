@@ -25,13 +25,13 @@ import { WinModal } from "./components/WinModal";
 import { StakePickerModal } from "./components/StakePickerModal";
 import { DailyRewardModal } from "./components/DailyRewardModal";
 import { ShopModal } from "./components/ShopModal";
+import { ChatPanel } from "./components/ChatPanel";
 
 import type { AtomicMove, From, Player, GameState } from "./core/types";
 import { type BoardTheme } from "./core/boardThemes";
 import { useAudio } from "./hooks/useAudio";
 import { useEconomy } from "./hooks/useEconomy";
 import { useStats } from "./hooks/useStats";
-import { CoinIcon } from "./components/CoinIcon";
 import { DiamondIcon } from "./components/DiamondIcon";
 
 type Screen = 'splash' | 'menu' | 'play' | 'stats' | 'settings' | 'game';
@@ -683,7 +683,7 @@ export default function App() {
   const isPlayerWin = winner === "Beyaz";
 
   return (
-    <div className={`app-container ${activeTheme?.id || ''}`}>
+    <div className={`app-container app-container-game ${activeTheme?.id || ''}`}>
       <div className="game-card">
 
         {/* HUD */}
@@ -708,30 +708,34 @@ export default function App() {
             {winner ? (
               <div className="winner-banner">🎉 {winner} Kazandı!</div>
             ) : (
-              <div className="hud-economy-live">
-                {/* Coin display */}
-                <div className="hud-coin-display" onClick={() => setShowShop(true)} title="Mağaza">
-                  <CoinIcon size={18} /> <span className="hud-coin-val">{coins.toLocaleString()}</span>
+              <div className="hud-resource-bar">
+                {/* Coin */}
+                <div className="hud-resource-pill hud-resource-coin" onClick={() => setShowShop(true)} title="Mağaza">
+                  <span className="hud-resource-val hud-coin-val">{coins.toLocaleString()}</span>
+                  <span className="hud-resource-emoji" style={{ marginLeft: 4 }}>🔥</span>
                 </div>
 
-                {/* Diamond display */}
-                <div className="hud-diamond-display" onClick={() => setShowShop(true)} title="Mağaza">
-                  <DiamondIcon size={14} /> <span className="hud-diamond-val">{diamonds}</span>
+                {/* Diamond */}
+                <div className="hud-resource-pill hud-resource-diamond" onClick={() => setShowShop(true)} title="Mağaza">
+                  <DiamondIcon size={14} />
+                  <span className="hud-resource-val hud-diamond-val">{diamonds}</span>
                 </div>
 
-                {/* Stake & Streak Row */}
-                <div className="hud-stake-row">
-                  {currentStake > 0 && (
-                    <span className="hud-stake-badge">
-                      💰 {currentStake.toLocaleString()}
-                    </span>
-                  )}
-                  {winStreak > 0 && (
-                    <span className="hud-streak-badge">
-                      🔥 {winStreak}
-                    </span>
-                  )}
-                </div>
+                {/* Win Streak */}
+                {winStreak > 0 && (
+                  <div className="hud-resource-pill hud-resource-streak">
+                    <span className="hud-resource-emoji">🔥</span>
+                    <span className="hud-resource-val hud-streak-val">{winStreak}</span>
+                  </div>
+                )}
+
+                {/* Stake */}
+                {currentStake > 0 && (
+                  <div className="hud-resource-pill hud-resource-stake">
+                    <span className="hud-resource-emoji">💰</span>
+                    <span className="hud-resource-val hud-stake-val">{currentStake.toLocaleString()}</span>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -746,8 +750,12 @@ export default function App() {
             </div>
 
             <div className="hud-actions">
-              <button className="action-btn btn-secondary btn-sm" onClick={() => setShowNewGameConfirm(true)}>
-                YENİ OYUN
+              <button 
+                className="action-btn btn-primary btn-sm" 
+                onClick={() => setShowNewGameConfirm(true)}
+                style={{ fontFamily: "serif", fontWeight: "bold" }}
+              >
+                OKEY OYNA
               </button>
               <button className="action-btn btn-secondary btn-sm" onClick={handleBackToMenu}>
                 ← MENÜ
@@ -941,6 +949,16 @@ export default function App() {
 
 
       </div>
+
+      {/* Chat Panel */}
+      <ChatPanel
+        gameState={game}
+        winner={winner}
+        currentPlayer={game.turn}
+        aiEnabled={aiEnabled}
+        rolled={rolled}
+      />
+
       {/* Particle Effects Layer */}
       <ParticleRenderer bursts={bursts} />
     </div>

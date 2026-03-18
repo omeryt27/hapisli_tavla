@@ -19,7 +19,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 #root {
@@ -52,6 +52,13 @@ button {
   max-width: var(--container-max-width);
   display: flex;
   justify-content: center;
+}
+
+.app-container-game {
+  max-width: 1400px;
+  max-height: calc(100vh - 40px);
+  gap: 16px;
+  align-items: stretch;
 }
 
 .game-card {
@@ -206,7 +213,7 @@ button {
 }
 
 .action-btn:focus-visible {
-  outline: 2px solid var(--gold-400);
+  outline: 2px solid #e87c2a;
   outline-offset: 2px;
 }
 
@@ -217,10 +224,10 @@ button {
 }
 
 .btn-primary {
-  background: linear-gradient(170deg, var(--gold-200), var(--gold-500));
-  color: #1a1a1a;
+  background: linear-gradient(170deg, #f59e0b, #e87c2a);
+  color: #1a0a00;
   box-shadow:
-    0 4px 12px rgba(212, 175, 55, 0.25),
+    0 4px 12px rgba(232, 124, 42, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
@@ -228,30 +235,30 @@ button {
   filter: brightness(1.1);
   transform: translateY(-1px);
   box-shadow:
-    0 6px 16px rgba(212, 175, 55, 0.35),
+    0 6px 16px rgba(232, 124, 42, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 2px 6px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 2px 6px rgba(232, 124, 42, 0.3);
   filter: brightness(0.95);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-secondary);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(40, 18, 5, 0.85);
+  color: #f59e0b;
+  border: 1px solid rgba(232, 124, 42, 0.5);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(61, 31, 8, 0.95);
+  color: #fcd34d;
+  border-color: rgba(232, 124, 42, 0.8);
 }
 
 .btn-secondary:active:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(40, 18, 5, 0.95);
 }
 
 /* ═══════════════════════════════════════
@@ -288,48 +295,41 @@ button {
   }
 }
 
-@keyframes pulse-gold-glow {
-
-  0%,
-  100% {
-    opacity: 0.6;
+@keyframes target-ring-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+    box-shadow: 0 0 0 2px rgba(230, 195, 80, 0.7), 0 0 12px rgba(230, 195, 80, 0.4);
   }
-
   50% {
+    transform: scale(1.15);
     opacity: 1;
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 1), 0 0 24px rgba(255, 215, 0, 0.8);
   }
 }
 
-
-/* Son hamle - kaynak nokta: kırmızımsı glow → fade out */
-@keyframes last-move-from-fade {
-  0% {
+@keyframes target-ring-alert {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+    box-shadow: 0 0 0 2px rgba(255, 80, 80, 0.7), 0 0 12px rgba(255, 80, 80, 0.4);
+  }
+  50% {
+    transform: scale(1.15);
     opacity: 1;
-    filter: drop-shadow(0 0 8px rgba(255, 80, 60, 0.7));
-  }
-
-  60% {
-    opacity: 0.7;
-  }
-
-  100% {
-    opacity: 0;
+    box-shadow: 0 0 0 3px rgba(255, 50, 50, 1), 0 0 24px rgba(255, 50, 50, 0.8);
   }
 }
 
-/* Son hamle - hedef nokta: yeşil-mavi glow → fade out */
-@keyframes last-move-to-fade {
+@keyframes selected-checker-ring {
   0% {
-    opacity: 1;
-    filter: drop-shadow(0 0 8px rgba(80, 200, 140, 0.7));
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.8);
   }
-
-  60% {
-    opacity: 0.7;
+  70% {
+    box-shadow: 0 0 0 16px rgba(255, 215, 0, 0);
   }
-
   100% {
-    opacity: 0;
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
   }
 }
 
@@ -467,35 +467,51 @@ button {
 }
 
 /* ═══════════════════════════════════════
-   HUD Live Economy
+   HUD Resource Bar (unified row)
    ═══════════════════════════════════════ */
-.hud-economy-live {
+.hud-resource-bar {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
-.hud-coin-display,
-.hud-diamond-display {
-  display: flex;
+.hud-resource-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 12px;
+  gap: 5px;
+  padding: 4px 12px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  cursor: pointer;
   transition: all 0.3s;
-  font-size: 0.85rem;
-  font-weight: 700;
+  min-height: 28px;
+  cursor: default;
 }
 
-.hud-coin-display:hover,
-.hud-diamond-display:hover {
+.hud-resource-coin,
+.hud-resource-diamond {
+  cursor: pointer;
+}
+
+.hud-resource-coin:hover,
+.hud-resource-diamond:hover {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(212, 175, 55, 0.3);
   box-shadow: 0 0 12px rgba(212, 175, 55, 0.1);
+}
+
+.hud-resource-val {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.hud-resource-emoji {
+  font-size: 0.85rem;
+  line-height: 1;
 }
 
 .hud-coin-val {
@@ -504,35 +520,25 @@ button {
 
 .hud-diamond-val {
   color: #a78bfa;
-  font-size: 0.75rem;
 }
 
-.hud-stake-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hud-stake-badge {
-  padding: 2px 10px;
-  border-radius: 12px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--gold-400, #d4af37);
-  background: rgba(212, 175, 55, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.15);
-  letter-spacing: 0.5px;
-}
-
-.hud-streak-badge {
-  padding: 2px 10px;
-  border-radius: 12px;
-  font-size: 0.65rem;
-  font-weight: 700;
+.hud-streak-val {
   color: #fb923c;
-  background: linear-gradient(135deg, rgba(251, 146, 60, 0.1), rgba(239, 68, 68, 0.06));
-  border: 1px solid rgba(251, 146, 60, 0.2);
+}
+
+.hud-stake-val {
+  color: var(--gold-400, #d4af37);
+}
+
+.hud-resource-streak {
+  border-color: rgba(251, 146, 60, 0.2);
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.08), rgba(239, 68, 68, 0.04));
   animation: streakGlow 2s ease-in-out infinite;
+}
+
+.hud-resource-stake {
+  border-color: rgba(212, 175, 55, 0.15);
+  background: rgba(212, 175, 55, 0.06);
 }
 
 @keyframes streakGlow {

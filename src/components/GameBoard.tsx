@@ -140,6 +140,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             {indices.map(idx => {
                 const destInfo = validDestinations.get(idx);
                 const isDest = destInfo !== undefined;
+                
+                // Determine if landing here is a Hit/Pin based on sequences array
+                let isHitTarget = false;
+                if (destInfo) {
+                    // Check if any of the valid sequences landing exactly here ends with isHit === true
+                    isHitTarget = destInfo.sequences.some(seq => {
+                        const lastMove = seq[seq.length - 1];
+                        return lastMove && lastMove.to === idx && lastMove.isHit;
+                    });
+                }
 
                 return (
                     <PointComponent
@@ -149,6 +159,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         isTop={isTop}
                         isValidSource={validSources.has(idx)}
                         isValidDest={isDest}
+                        isHitTarget={isHitTarget}
                         destType={destInfo?.type}
                         moveCount={destInfo?.type === 'multi' ? destInfo.sequences[0].length : undefined}
                         isSelected={selectedSource === idx}
@@ -276,11 +287,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         style={{
                             flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 12, gap: 4,
                             cursor: validDestinations.has('OFF') ? 'pointer' : 'default',
-                            background: validDestinations.has('OFF') ? 'var(--highlight-dest)' : 'transparent',
+                            position: 'relative',
                             pointerEvents: 'auto'
                         }}
                     >
-                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, padding: '0 4px' }}>
+                        {validDestinations.has('OFF') && (
+                            <div style={{
+                                position: 'absolute',
+                                bottom: '20px', left: '50%', transform: 'translateX(-50%)',
+                                width: '16px', height: '16px',
+                                borderRadius: '50%',
+                                boxShadow: '0 2px 6px rgba(255, 215, 0, 0.8)',
+                                background: 'rgba(255, 215, 0, 0.9)',
+                                border: '2px solid #fff',
+                                backdropFilter: 'blur(1px)',
+                                zIndex: 0,
+                                pointerEvents: 'none'
+                             }} className="checker-target" />
+                        )}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, padding: '0 4px', zIndex: 1 }}>
                             {Array.from({ length: gameState.off.WHITE }, (_, i) => (
                                 <div key={i} style={{
                                     width: 14, height: 14, borderRadius: '50%',
